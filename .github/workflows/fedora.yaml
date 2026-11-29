@@ -58,6 +58,15 @@ jobs:
                 # Lowercase the image uri
                 echo "OCI_REPO=${OCI_REPO,,}" >> ${GITHUB_ENV}
 
+            - name: Lock Zstandard versions
+              if: '!startsWith(matrix.target.id, ''el'')'
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  dnf -y --exclude=zstd --exclude=libzstd install dnf5-plugins
+                  dnf versionlock add zstd libzstd
+                  dnf versionlock list
+
             - name: Maximize build space
               run: |
                   df -h
